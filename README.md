@@ -13,7 +13,7 @@ An enterprise analytics platform where every metric is computed by deterministic
   <a href="#architecture"><strong>Architecture</strong></a> •
   <a href="#core-capabilities"><strong>Capabilities</strong></a> •
   <a href="#quick-start"><strong>Quick Start</strong></a> •
-  <a href="#tech-stack"><strong>Tech Stack</strong></a> •
+  <a href="#technology-stack"><strong>Tech Stack</strong></a> •
   <a href="#roadmap"><strong>Roadmap</strong></a>
 </p>
 
@@ -1165,40 +1165,39 @@ The frontend and backend can be started independently during development or orch
 
 ## Prerequisites
 
-Before getting started, ensure the following tools are installed.
-
 | Requirement | Version |
 |-------------|----------|
 | Python | 3.11 or newer |
 | Node.js | 20 or newer |
-| PostgreSQL | 15 or newer |
-| Redis | 7 or newer |
+| PostgreSQL | 15 or newer (the backend will not start without `DATABASE_URL`) |
 | Docker *(optional)* | Latest |
 | Git | Latest |
+
+```bash
+git clone https://github.com/Aadharbindal/Numerate.git
+cd Numerate/ai-bi-os
+```
+
+All commands below run from `ai-bi-os/`.
 
 ---
 
 # Environment Variables
 
-Create a `.env` file inside the backend directory.
+Copy the example file and fill it in:
 
-```env
-DATABASE_URL=
-
-SECRET_KEY=
-
-GROQ_API_KEY=
-
-OPENAI_API_KEY=
-
-GOOGLE_API_KEY=
-
-REDIS_URL=
+```bash
+cp backend/.env.example backend/.env
 ```
 
-Only `DATABASE_URL` is required for startup.
+| Variable | Needed for |
+|----------|------------|
+| `DATABASE_URL` | **Required.** PostgreSQL connection string, e.g. `postgresql://user:password@localhost:5432/numerate` |
+| `SECRET_KEY` | Recommended. Without it a random key is generated on every restart and all sessions are logged out |
+| `GROQ_API_KEY` / `OPENAI_API_KEY` / `GEMINI_API_KEY` / `XAI_API_KEY` | Optional. Only the AI features need a provider key; `LLM_MODEL` picks the model (default `groq/openai/gpt-oss-20b`) |
+| `CORS_ORIGIN` | Optional. Frontend URL, defaults to `http://localhost:3000` |
 
-AI-related environment variables are optional depending on the providers you intend to use.
+The full list, with comments, is in [`ai-bi-os/backend/.env.example`](ai-bi-os/backend/.env.example).
 
 ---
 
@@ -1228,6 +1227,8 @@ http://localhost:8000
 
 # Frontend
 
+In a second terminal, from `ai-bi-os/`:
+
 ```bash
 cd frontend
 
@@ -1246,21 +1247,13 @@ http://localhost:3000
 
 # Running with Docker
 
+From `ai-bi-os/`, with `backend/.env` filled in:
+
 ```bash
 docker compose up --build
 ```
 
-This starts
-
-- Frontend
-- Backend
-- PostgreSQL
-- Redis
-- Celery
-- Prometheus
-- Grafana
-
-using a single command.
+This starts the frontend, backend, Redis, Prometheus and Grafana. PostgreSQL is **not** part of the compose file, so `DATABASE_URL` in `backend/.env` must point to a database the backend container can reach.
 
 ---
 
